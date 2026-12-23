@@ -3162,6 +3162,10 @@ where
             // Start of Scan Data
             Marker::SOS => {
                 parse_sos(self)?;
+                // Restart intervals count from the start of each scan
+                // (T.81 E.1.4), not on from what the scan before had left.
+                self.todo =
+                    if self.restart_interval == 0 { 0x7fff_ffff } else { self.restart_interval };
             }
             Marker::EOI => return Err(DecodeErrors::FormatStatic("Premature End of image")),
 
